@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { Archive, Bell, Check, Coffee, Download, FileInput, Fingerprint, FileUp, FolderUp, HardDriveDownload, Images, Import, Info, Keyboard, KeyRound, Languages, LayoutGrid, Lock, LogOut, Moon, Pencil, Plug, Plus, RefreshCw, Rows3, Search, SquareCheckBig, StickyNote, Sun, Tag, Trash2, X } from 'lucide-react'
+import { Archive, Bell, Check, Coffee, Download, FileInput, Fingerprint, FileUp, FolderUp, HardDriveDownload, Images, Import, Info, Keyboard, KeyRound, Languages, LayoutGrid, Lock, LogOut, MonitorSmartphone, Moon, Palette, Pencil, Plug, Plus, RefreshCw, Rows3, Search, SquareCheckBig, StickyNote, Sun, Tag, Timer, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -11,6 +11,8 @@ import { copyNote, emptyNote, isEmptyNote, useNotes, type Note, type NotePatch }
 import { prefersReducedMotion, transition, VT_CLASS, vtName } from '@/lib/motion'
 import { LANGS, useI18n } from '@/i18n'
 import { useTheme } from '@/hooks/useTheme'
+import { BACKGROUNDS } from '@/lib/background'
+import { AUTO_LOCK_OPTIONS, readAutoLock, writeAutoLock, type AutoLock } from '@/lib/autoLock'
 import { useInstallPrompt } from '@/lib/pwa'
 import { NoteCard, type ReorderHandlers } from './NoteCard'
 import { cardProps, MAX_REVEAL, stableHandlers, type BoardState, type CardHandlers } from '@/lib/cardProps'
@@ -55,14 +57,17 @@ function readLayout(): Layout {
 
 export function Notebook({ dek }: { dek: CryptoKey }) {
   const { t, lang, setLang } = useI18n()
-  const { email, lock, signOut, attachments, passkeySupport } = useVault()
+  const { email, lock, signOut, attachments, passkeySupport, remembered } = useVault()
   const attachmentsState = useMemo(() => ({ dek, enabled: attachments }), [dek, attachments])
   // Decrypted images live only while the notebook is unlocked.
   useEffect(() => clearAttachments, [dek])
   const { canInstall, install, needsIosHelp } = useInstallPrompt()
   const [iosHelpOpen, setIosHelpOpen] = useState(false)
   const store = useNotes(dek)
-  const { theme, setTheme } = useTheme()
+  const { theme, setTheme, background, setBackground } = useTheme()
+  const [autoLockChoice, setAutoLockChoice] = useState(readAutoLock)
+  const autoLockLabel = (v: AutoLock) =>
+    v === 0 ? t('nb.autoLockNever') : v === 60 ? t('nb.autoLockHour') : v >= 120 ? t('nb.autoLockHours', { n: v / 60 }) : t('nb.autoLockMinutes', { n: v })
   const [view, setView] = useState<View>({ kind: 'notes' })
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<Note | null>(null)
@@ -595,7 +600,7 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
                   )}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64">
+              <DropdownMenuContent align="end" className="w-auto min-w-64 max-w-[calc(100vw-1rem)]">
                 <DropdownMenuLabel className="truncate">{email}</DropdownMenuLabel>
                 {/* The sync state in words: on a phone the header only has room for its icon. */}
                 <DropdownMenuItem onSelect={syncNow} className="text-xs text-muted-foreground">
@@ -653,6 +658,45 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
                     ))}
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <Palette /> <span className="flex-1">{t('nb.background')}</span>
+                    <span className="text-xs text-muted-foreground">{t(`bg.${background}`)}</span>
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>
+                    {BACKGROUNDS.map((b) => (
+                      <DropdownMenuItem key={b.id} onSelect={() => setBackground(b.id)}>
+                        <span className="grid size-4 place-items-center">{background === b.id && <Check />}</span>
+                        <span className="size-4 rounded-full border border-border" style={{ background: `linear-gradient(135deg, ${b.light} 50%, ${b.dark} 50%)` }} />
+                        {t(`bg.${b.id}`)}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <Timer /> <span className="flex-1">{t('nb.autoLock')}</span>
+                    <span className="text-xs text-muted-foreground">{remembered ? t('nb.autoLockOff') : autoLockLabel(autoLockChoice)}</span>
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>
+                    {AUTO_LOCK_OPTIONS.map((v) => (
+                      <DropdownMenuItem key={v} onSelect={() => { writeAutoLock(v); setAutoLockChoice(v) }}>
+                        <span className="grid size-4 place-items-center">{autoLockChoice === v && <Check />}</span>
+                        {autoLockLabel(v)}
+                      </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                    <p className="max-w-56 px-2 py-1.5 text-xs text-muted-foreground">{remembered ? t('nb.rememberedHint') : t('nb.autoLockHint')}</p>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+                {remembered && (
+                  <>
+                    <DropdownMenuItem onSelect={() => transition(lock)}>
+                      <MonitorSmartphone /> {t('nb.forgetDevice')}
+                    </DropdownMenuItem>
+                    <p className="px-2 pb-1.5 text-xs text-muted-foreground">{t('nb.rememberedHint')}</p>
+                  </>
+                )}
                 <DropdownMenuSeparator />
                 {/* The demo has no server for tokens, and its passphrase is fixed (shown in the banner). */}
                 {import.meta.env.VITE_DEMO !== '1' && (
@@ -679,9 +723,9 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => openAbout('updates')}>
-                  <Info /> {t('nb.about')}
+                  <Info /> <span className="whitespace-nowrap">{t('nb.about')}</span>
                   {updates.updateAvailable && (
-                    <span className="ml-auto rounded-full bg-primary/15 px-1.5 py-0.5 text-[11px] font-medium text-link">{t('nb.updateReady')}</span>
+                    <span className="ml-auto shrink-0 whitespace-nowrap rounded-full bg-primary/15 px-1.5 py-0.5 text-[11px] font-medium text-link">{t('nb.updateReady')}</span>
                   )}
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>

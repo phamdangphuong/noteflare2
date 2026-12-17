@@ -4,6 +4,39 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-13
+
+### Fixed
+
+- "How to update" opens the update guide again, in Vietnamese when the app is, and the update badge in the menu no longer squeezes its label.
+
+## [0.14.0] - 2026-12-13
+
+### Changed
+
+- Under-the-hood updates keep your NoteFlare server fresh, fast and secure. Nothing to relearn.
+
+## [0.13.0] - 2026-12-12
+
+### Added
+
+- Japanese UI. NoteFlare now picks 日本語 automatically for Japanese browsers, and it can also be selected from the account menu. Shared-link pages and the demo banner are translated too.
+- Choose how long NoteFlare stays unlocked when you're not using it: 5 minutes to 4 hours, or until you close it.
+- Skip the passphrase on your own devices with "Remember on this device"; Lock or "Forget this device" asks for it again.
+- Pick a background color for the app (warm, gray, blue, green, rose) in light and dark.
+
+## [0.12.1] - 2026-12-07
+
+### Fixed
+
+- Line breaks in a note now show in the note view and on cards, so pasted multi-line text (an SQL query, an address, a poem) keeps its lines, and copying it from the view gives them back. To keep indentation as well, put the text in a fenced code block (```).
+
+## [0.12.0] - 2026-12-04
+
+### Fixed
+
+- Pasting text together with images now keeps the text and attaches the images; a paste from Word or Excel gives you the text instead of a picture of it.
+
 ## [0.11.0] - 2026-11-27
 
 ### Added
@@ -184,7 +217,12 @@ First public release.
 - One-click Deploy to Cloudflare button; D1 is created automatically.
 - Runs on the Workers and D1 free tiers.
 
-[Unreleased]: https://github.com/homielab/noteflare/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/homielab/noteflare/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/homielab/noteflare/compare/v0.14.0...v0.15.0
+[0.14.0]: https://github.com/homielab/noteflare/compare/v0.13.0...v0.14.0
+[0.13.0]: https://github.com/homielab/noteflare/compare/v0.12.1...v0.13.0
+[0.12.1]: https://github.com/homielab/noteflare/compare/v0.12.0...v0.12.1
+[0.12.0]: https://github.com/homielab/noteflare/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/homielab/noteflare/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/homielab/noteflare/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/homielab/noteflare/compare/v0.8.0...v0.9.0

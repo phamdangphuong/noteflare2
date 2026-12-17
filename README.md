@@ -43,11 +43,12 @@ A simple, private, serverless notes app — end-to-end encrypted, completely fre
 - 🗝️ **Recovery code**: forget your passphrase without losing your notes, and change it without re-encrypting anything.
 - 👆 **Unlock with a passkey**: Face ID, Touch ID, Windows Hello or a security key instead of typing your passphrase, still end-to-end encrypted.
 - 🔗 **Share a note by link**: send a read-only copy of one note that opens without signing in. It is encrypted with a key that lives only in the link, so the server can't read it. Links can expire after 1, 7 or 30 days, and you can revoke them any time.
-- 🔒 **Auto-lock**: keys are wiped from memory after 15 minutes idle or with one click.
+- 🔒 **Auto-lock**: keys are wiped from memory after an idle time you choose (15 minutes by default, up to 4 hours or never) or with one click.
+- 💻 **Remember this device**: skip the passphrase on your own computer or phone; your notes stay end-to-end encrypted.
 - ✍️ **A Markdown editor that helps**: lists and checklists continue when you press Enter, Tab indents, and one tap turns lines into a checklist.
 - 🌗 **Light and dark, grid or list, mobile-ready**, keyboard shortcuts (press `?` to see them) and reduced-motion support.
 - 🔄 **Update notices and release notes in the app**, checked by your own Worker, with no tracking.
-- 🌐 **Seven languages out of the box** — English, Español, Français, Deutsch, Português (Brasil), Tiếng Việt, 简体中文 — it follows your browser's language the first time, and adding another is one file.
+- 🌐 **Eight languages out of the box** — English, Español, Français, Deutsch, Português (Brasil), Tiếng Việt, 简体中文, 日本語 — it follows your browser's language the first time, and adding another is one file.
 - 🔌 **Build your own clients**: personal access tokens, a stable `/api/v1` with an OpenAPI spec, a TypeScript SDK that handles the encryption, and a CLI.
 
 > [!TIP]
@@ -125,7 +126,7 @@ random 256-bit DEK ──AES-GCM, AAD = "note:<id>"──► note ciphertext    
 ```
 
 - Your passphrase, the data key (DEK) and note content never leave the browser unencrypted. Titles, bodies, labels and colors are all inside the ciphertext.
-- In a session the DEK is a non-extractable `CryptoKey` kept in memory only. Locking discards it.
+- In a session the DEK is a non-extractable `CryptoKey` kept in memory only. Locking discards it. With **Remember on this device** the same non-extractable key is also kept in that browser's IndexedDB until you lock, forget the device or sign out ([threat model](SECURITY.md#threat-model)).
 - The Worker verifies the Cloudflare Access JWT itself instead of trusting headers, and the client refuses weak Argon2 parameters, so a malicious server can't downgrade the KDF.
 
 Full details: [Encryption](https://noteflare.homielab.com/concepts/encryption/) and [Architecture](https://noteflare.homielab.com/concepts/architecture/).
